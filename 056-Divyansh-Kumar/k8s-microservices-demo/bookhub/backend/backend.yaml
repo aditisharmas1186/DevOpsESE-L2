@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookhub-backend
+  namespace: bookhub
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bookhub-backend
+  template:
+    metadata:
+      labels:
+        app: bookhub-backend
+    spec:
+      containers:
+      - name: backend
+        image: bookhub-backend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: DB_PORT
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: db-config
+              key: DB_NAME
+        - name: MONGO_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: MONGO_ROOT_USERNAME
+        - name: MONGO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: MONGO_ROOT_PASSWORD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookhub-backend
+  namespace: bookhub
+spec:
+  selector:
+    app: bookhub-backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30080
+  type: NodePort
