@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookhub-frontend
+  namespace: bookhub
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bookhub-frontend
+  template:
+    metadata:
+      labels:
+        app: bookhub-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: bookhub-frontend:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 80
+        env:
+        - name: REACT_APP_API_URL
+          value: "http://localhost:30080/api"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookhub-frontend
+  namespace: bookhub
+spec:
+  selector:
+    app: bookhub-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30000
+  type: NodePort
